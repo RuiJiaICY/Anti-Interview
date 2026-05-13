@@ -1,0 +1,325 @@
+/* ── Thinking Panel (Stage 2) ── */
+
+.thinking-panel {
+  margin: 4px 0 0 0;
+  padding: 16px;
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 130px;
+  animation: fadeSlideIn 0.25s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.thinking-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.thinking-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent-orange);
+}
+
+.thinking-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.thinking-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-orange);
+  animation: dotFade 1.4s infinite ease-in-out;
+  will-change: opacity;
+}
+
+.thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotFade {
+  0%, 80%, 100% { opacity: 0.3; }
+  40% { opacity: 1; }
+}
+
+.thinking-thumb {
+  width: 140px;
+  height: 100px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* ── Thinking Progress Steps ── */
+
+.thinking-progress {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.thinking-step {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: color 0.3s ease;
+}
+
+.thinking-step.active {
+  color: var(--accent-orange);
+  font-weight: 600;
+}
+
+.thinking-step.complete {
+  color: var(--accent-green);
+}
+
+.thinking-step-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--text-muted);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.thinking-step.active .thinking-step-dot {
+  border-color: var(--accent-orange);
+  background: rgba(232, 168, 56, 0.15);
+  /* Removed box-shadow animation — causes heavy repaint on transparent windows */
+}
+
+.thinking-step.complete .thinking-step-dot {
+  border-color: var(--accent-green);
+  background: rgba(78, 201, 176, 0.2);
+  color: var(--accent-green);
+}
+
+.thinking-step.pending .thinking-step-dot {
+  border-color: var(--border-subtle);
+}
+
+/* stepPulse removed — box-shadow animation is too expensive on transparent windows */
+
+.dot-inner {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.thinking-step.active .dot-inner {
+  opacity: 1;
+  background: var(--accent-orange);
+}
+
+.thinking-step-label {
+  white-space: nowrap;
+}
+
+.thinking-progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--border-subtle);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.thinking-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+  border-radius: 1px;
+  transition: width 0.5s ease-out;
+}
+
+/* ── Result Panel (Stage 3) ── */
+
+.result-panel {
+  margin: 4px 0 0 0;
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(100vh - var(--topbar-height) - 12px);
+  padding: 0 0 4px 0;
+  animation: fadeSlideIn 0.3s ease-out;
+}
+
+/* ── Result Header ── */
+
+.result-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.result-header-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.result-header-item svg {
+  opacity: 0.7;
+}
+
+/* ── Result Sections ── */
+
+.result-section {
+  padding: 0;
+  border-left: 3px solid transparent;
+  margin: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s ease;
+}
+
+.result-section:last-child {
+  margin-bottom: 4px;
+}
+
+.result-section.analysis { border-left-color: var(--accent-blue); }
+.result-section.solution { border-left-color: var(--accent-green); }
+.result-section.key-points { border-left-color: var(--accent-purple); }
+
+.result-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-ui);
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease;
+}
+
+.result-section-title:hover {
+  background: var(--bg-elevated);
+}
+
+.result-section-title-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Chevron icon on right */
+.result-section-title > svg {
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+.result-section.analysis .result-section-title { color: var(--accent-blue); }
+.result-section.solution .result-section-title { color: var(--accent-green); }
+.result-section.key-points .result-section-title { color: var(--accent-purple); }
+
+.result-section-content {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  padding: 0 12px 10px 12px;
+  animation: sectionExpand 0.2s ease-out;
+}
+
+@keyframes sectionExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-section.collapsed {
+  opacity: 0.8;
+}
+
+.result-section-content p {
+  margin-bottom: 6px;
+}
+
+.result-section-content ul,
+.result-section-content ol {
+  padding-left: 18px;
+  margin-bottom: 6px;
+}
+
+.result-section-content li {
+  margin-bottom: 3px;
+}
+
+/* ── Screenshot Thumbnail (in result) ── */
+
+.result-thumb-container {
+  padding: 8px 16px;
+  margin: 0 8px;
+}
+
+.result-thumb {
+  height: 100px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  object-fit: cover;
+}
+
+/* ── Scroll hint ── */
+
+.scroll-hint {
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 4px 0 6px;
+  opacity: 0.6;
+  letter-spacing: 0.3px;
+}

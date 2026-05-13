@@ -1,0 +1,262 @@
+.topbar {
+  /* 3-column grid: left auto, center auto (action buttons), right auto.
+     The two 1fr tracks expand symmetrically so .topbar-actions stays
+     visually centered regardless of left/right content widths. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--topbar-height);
+  padding: 0 12px;
+  background: var(--bg-topbar);
+  border-radius: var(--radius-lg);
+  gap: 6px;
+  -webkit-app-region: drag;
+  border: 1px solid var(--border-subtle);
+}
+
+.topbar-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0; /* allow children to shrink instead of pushing center off */
+}
+
+.topbar-side-left {
+  justify-self: start;
+}
+
+.topbar-side-right {
+  justify-self: end;
+}
+
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.topbar-logo .icon {
+  width: 22px;
+  height: 22px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.topbar-logo .name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-subtle);
+  margin: 0 4px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+
+.topbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.topbar-btn:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.topbar-btn:active {
+  background: var(--border-subtle);
+  transform: scale(0.97);
+}
+
+.topbar-btn .kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* Primary CTA: Resolve button */
+.topbar-btn.resolve-cta {
+  background: var(--bg-secondary);
+  color: var(--accent-green);
+  border: 1px solid var(--accent-green);
+  font-weight: 600;
+  position: relative;
+}
+
+.topbar-btn.resolve-cta:hover {
+  background: var(--bg-elevated);
+  color: var(--accent-green);
+  border-color: var(--accent-green);
+}
+
+.topbar-btn.resolve-cta:active {
+  background: var(--border-subtle);
+}
+
+.topbar-btn.resolve-cta .kbd {
+  background: var(--border-subtle);
+  color: var(--accent-green);
+}
+
+/* ── Status area: fills space between actions and right-actions ── */
+
+.topbar-status-area {
+  /* Sits inside .topbar-side-right so it shrinks naturally; cap width to
+     prevent long status strings from pushing the settings gear off-screen. */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 240px;
+  overflow: hidden;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+}
+
+/* ── Right actions: settings + update, always visible ── */
+
+.topbar-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+.topbar-state {
+  font-size: 11px;
+  color: var(--accent-green);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.topbar-state.thinking {
+  color: var(--accent-orange);
+}
+
+.topbar-state.error {
+  color: var(--accent-red);
+}
+
+/* Plan badge */
+.topbar-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  padding: 1px 5px;
+  letter-spacing: 0.3px;
+}
+
+.topbar-plan-credits {
+  font-size: 8px;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Expiry warning */
+.topbar-expiry-warn {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.topbar-expiry-warn.expiring {
+  color: var(--accent-orange);
+}
+
+.topbar-expiry-warn.expired {
+  color: var(--accent-red);
+}
+
+/* OTA update hint button */
+.topbar-update-btn {
+  color: var(--accent-blue) !important;
+  font-size: 11px !important;
+  animation: updatePulse 2s ease-in-out infinite;
+}
+
+@keyframes updatePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* ── Toast notification (displayed inside .topbar-status-area) ── */
+
+.topbar-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  animation: toastFadeIn 0.2s ease-out;
+}
+
+.topbar-toast.error   { color: var(--accent-red); }
+.topbar-toast.warning { color: var(--accent-orange); }
+.topbar-toast.info    { color: var(--accent-green); }
+.topbar-toast.accent  { color: var(--accent-blue); }
+
+.topbar-toast-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  animation: toastPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes toastFadeIn {
+  from { opacity: 0; transform: translateX(8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}

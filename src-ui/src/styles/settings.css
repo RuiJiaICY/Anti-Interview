@@ -1,0 +1,205 @@
+/* Settings Panel — drops down below TopBar within the resized window */
+
+.settings-panel {
+  margin: 4px 8px 0;
+  background: rgba(20, 20, 24, 0.96);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 0;
+  animation: settingsFadeIn 0.15s ease-out;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  overflow-y: auto;
+  max-height: 420px;
+}
+
+:root.light .settings-panel {
+  background: rgba(245, 245, 248, 0.94);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+@keyframes settingsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Version header at top */
+.settings-version-header {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 2px 12px 6px;
+  letter-spacing: 0.5px;
+}
+
+/* Section header */
+.settings-section-title {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  padding: 6px 12px 4px;
+}
+
+/* Divider */
+.settings-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 6px 0;
+}
+
+/* Shortcut row */
+.settings-shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 12px;
+  font-size: 11px;
+}
+
+.settings-shortcut-label {
+  color: var(--text-secondary);
+}
+
+.settings-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Language row */
+.settings-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  font-size: 11px;
+}
+
+.settings-lang-label {
+  color: var(--text-secondary);
+}
+
+.settings-lang-select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 10px;
+  font-family: var(--font-ui);
+  padding: 2px 6px;
+  cursor: pointer;
+  outline: none;
+}
+
+.settings-lang-select:hover {
+  border-color: var(--accent-blue);
+}
+
+.settings-lang-value {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* Language selector dropdown */
+.settings-lang-selector {
+  position: relative;
+}
+
+.settings-lang-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 10px;
+  font-family: var(--font-ui);
+  padding: 2px 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.settings-lang-btn:hover {
+  border-color: var(--accent-blue);
+}
+
+.settings-lang-dropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 2px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px 0;
+  z-index: 100;
+  max-height: 200px;
+  overflow-y: auto;
+  min-width: 100px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+:root.light .settings-lang-dropdown {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.settings-lang-option {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-family: var(--font-ui);
+  padding: 4px 10px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.settings-lang-option:hover {
+  background: var(--accent-blue);
+  color: #fff;
+}
+
+.settings-lang-option.active {
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.settings-lang-hint {
+  font-size: 9px;
+  color: var(--text-muted);
+  padding: 2px 12px 0;
+  opacity: 0.7;
+}
+
+/* Footer */
+.settings-footer {
+  padding: 4px 12px 2px;
+  text-align: center;
+}
+
+.settings-version {
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.3px;
+}

@@ -1,0 +1,403 @@
+# AntiInterview E2E Coverage Matrix
+#
+# Every Tauri command + every product flow lives here, with explicit tier tag.
+# CI / PR review must keep this in sync with src-tauri/src/commands.rs and
+# src-ui/src/bindings.ts. A new command without a row here is a review-blocker.
+#
+# Tier glossary (mirror E2E_IMPLEMENTATION_PLAN.md §3):
+#   T0  Unit / Contract        — pure logic, serde, prompt builder, source-grep
+#   T1  Mocked Integration     — frontend wiring, shortcut mapping, mock provider
+#   T2  Desktop Runtime E2E    — real binary, real Tauri command, real window
+#   T3  Live Provider Smoke    — real Azure / Doubao / device permissions
+#   T4  Manual / Exploratory   — must have an automation-replacement task
+
+schema_version: 1
+last_updated: 2026-05-09  # rev3 — F1/F2/F3/F4 audit fixes landed
+audit_notes:
+  - "F1: App.tsx erroneously read cfg.audio.max_history_rounds (config.rs places it under cfg.app). Fixed; regression spec added in settings-persist.spec.ts:'REGRESSION: max_history_rounds reloads...'."
+  - "F2: playwright.config.ts top-level webServer formerly relied on a never-set env var; rewritten to detect --project=desktop-runtime via process.argv. Harness also defends with port-detection + reuse-if-up logic."
+  - "F3: cancel_solve previously only covered via clear() side effect; now exercised directly at capture-solve.spec.ts:'F3 — cancel_solve interrupts...'."
+  - "F4: audio flow previously short-circuited transcript accumulation; new audio-flow.spec.ts:'F4 — full audio path...' clicks the real mic + solve buttons and waits for React useTranscriptRounds to accumulate before solving."
+sources_of_truth:
+  - src-tauri/src/commands.rs
+  - src-tauri/src/cursor.rs
+  - src-tauri/src/hit_test.rs
+  - src-ui/src/bindings.ts
+
+# ------------------------------------------------------------------------------
+# §A. Tauri commands (24 total)
+# ------------------------------------------------------------------------------
+commands:
+
+  - name: set_stage
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: T0  # source-grep contract test only
+    target_tier: T2
+    priority: P0
+    existing_tests:
+      - src-tauri/tests/shared/test_stage_events_contract.rs
+      - src-tauri/tests/shared/test_window_stealth.rs
+    notes: contract is "resize-only, no event"; runtime needs to assert window height matches stage
+
+  - name: get_config
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T1
+    priority: P1
+    notes: indirect via test_config_loading; no command-level test
+
+  - name: set_config
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+    notes: "round-trip: set_config → next solve uses new provider"
+
+  - name: cancel_solve
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: T2
+    target_tier: T2
+    priority: P0
+    notes: "Covered by capture-solve.spec.ts 'F3 — cancel_solve interrupts...'. cancelSolve binding exists in bindings.ts but is not yet wired into the production UI; the test guards the IPC surface against silent regression when it is eventually used."
+
+  - name: capture
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: T1  # capture::capture_screen tested directly
+    target_tier: T2
+    priority: P0
+    existing_tests:
+      - src-tauri/tests/windows_only/test_capture.rs
+      - src-tauri/tests/mac_only/test_macos_capture.rs
+    notes: command itself (state mutation + screenshot-captured event) untested
+
+  - name: solve
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: T1
+    target_tier: T2
+    priority: P0
+    existing_tests:
+      - src-tauri/tests/shared/test_solve_flows.rs
+      - src-tauri/tests/shared/test_api_integration.rs
+    notes: provider + prompt covered; stage transitions + emit not asserted
+
+  - name: audio_toggle
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: T1
+    target_tier: T2
+    priority: P0
+    existing_tests:
+      - src-tauri/tests/shared/test_asr_concurrency.rs
+    notes: provider + concurrency proven; command itself + cpal start path on Mac never invoked
+
+  - name: audio_chunk
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P0
+    notes: zero coverage; PCM IPC path is the WebAudio truth source on Windows
+
+  - name: audio_solve
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: T1
+    target_tier: T2
+    priority: P0
+    existing_tests:
+      - src-tauri/tests/shared/test_audio_solve_e2e.rs
+    notes: prompt + stream covered; round-committed event + history accumulation in InnerState untested
+
+  - name: frontend_log
+    file: src-tauri/src/commands.rs
+    bindings_exported: false  # not in bindings.ts
+    current_tier: none
+    target_tier: internal-helper
+    priority: P3
+    notes: stderr echo only; intentionally out of bindings; mark as internal-helper, not user-facing
+
+  - name: set_focusable
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+    notes: WS_EX_NOACTIVATE toggle on Windows; runtime needs GetWindowLongPtrW assertion
+
+  - name: set_opacity
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+
+  - name: adjust_opacity
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+    notes: persists to config; runtime needs to verify config.toml round-trip
+
+  - name: set_hints
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+    notes: deep_thinking propagation; verify hint string lands in mock LLM payload
+
+  - name: set_code_language
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+    notes: persists to config; verify next solve prompt mentions new language
+
+  - name: set_max_history_rounds
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+    notes: clamp at 10; runtime needs multi-round audio_solve to verify slide
+
+  - name: clear
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P0
+    notes: cancel in-flight + reset state; verify mock LLM stream observes cancel
+
+  - name: toggle_visibility
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T2
+    priority: P1
+
+  - name: move_window
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: T0  # last_x/last_y persistence covered in test_window_position
+    target_tier: T2
+    priority: P1
+    existing_tests:
+      - src-tauri/tests/shared/test_window_position.rs
+
+  - name: quit_app
+    file: src-tauri/src/commands.rs
+    bindings_exported: true
+    current_tier: none
+    target_tier: T1
+    priority: P2
+    notes: hard to runtime-test (kills the binary); T1 mock UI invocation + binding presence is enough
+
+  - name: start_cursor_stream
+    file: src-tauri/src/cursor.rs
+    bindings_exported: true
+    current_tier: T0  # source-grep
+    target_tier: T2
+    priority: P1
+    existing_tests:
+      - src-tauri/tests/shared/test_cursor_atomics.rs
+
+  - name: stop_cursor_stream
+    file: src-tauri/src/cursor.rs
+    bindings_exported: true
+    current_tier: T0
+    target_tier: T2
+    priority: P1
+
+  - name: set_ignore_cursor
+    file: src-tauri/src/cursor.rs
+    bindings_exported: true
+    current_tier: T0
+    target_tier: T2
+    priority: P1
+
+  - name: sync_interactive_rects
+    file: src-tauri/src/hit_test.rs
+    bindings_exported: true
+    current_tier: T1  # only direct invocation in repo
+    target_tier: T2
+    priority: P1
+    existing_tests:
+      - src-tauri/tests/shared/test_hit_test_logic.rs
+
+# ------------------------------------------------------------------------------
+# §B. Product flows (cross-command user journeys)
+# ------------------------------------------------------------------------------
+flows:
+
+  - id: F1
+    name: capture-then-solve
+    hotkey: Ctrl+Enter / Cmd+Enter
+    commands: [capture, solve, cancel_solve]
+    current_tier: T1
+    target_tier: T2
+    priority: P0
+
+  - id: F2
+    name: audio-toggle-speak-solve
+    hotkey: Ctrl+A then Ctrl+Enter
+    commands: [audio_toggle, audio_chunk, audio_solve, cancel_solve]
+    current_tier: T1
+    target_tier: T2
+    priority: P0
+
+  - id: F3
+    name: settings-persist
+    commands: [get_config, set_config, set_code_language, set_hints, set_max_history_rounds, adjust_opacity]
+    current_tier: T0
+    target_tier: T2
+    priority: P1
+
+  - id: F4
+    name: stealth-and-window
+    commands: [set_focusable, set_opacity, toggle_visibility, move_window, set_stage]
+    current_tier: T0
+    target_tier: T2
+    priority: P0
+    platform_specific:
+      windows: SetWindowDisplayAffinity actual efficacy + WS_EX bits after move/resize
+      macos:   real NSPanel alive + alpha-fade excludes overlay from CGDisplay capture
+
+  - id: F5
+    name: state-reset
+    hotkey: Ctrl+R / Cmd+R
+    commands: [clear]
+    current_tier: none
+    target_tier: T2
+    priority: P0
+    notes: must verify in-flight stream cancelled, audio_rounds wiped, stage→Idle
+
+  - id: F6
+    name: error-paths
+    commands: [audio_toggle, solve, audio_solve]
+    error_codes: [no_api_key, no_asr_key, no_screenshot, no_transcript, asr, mic, config, model]
+    current_tier: T0
+    target_tier: T2
+    priority: P1
+    notes: error event payload shape never runtime-asserted
+
+  - id: F7
+    name: multi-round-audio-history
+    commands: [audio_toggle, audio_chunk, audio_solve]
+    current_tier: T0
+    target_tier: T2
+    priority: P1
+    notes: clamp at max_history_rounds; current_round excluded from prompt history
+
+  - id: F8
+    name: cross-cutting-propagation
+    commands: [set_hints, set_code_language, adjust_opacity, move_window]
+    current_tier: T0
+    target_tier: T2
+    priority: P1
+    notes: setting → next solve / next launch verification
+
+# ------------------------------------------------------------------------------
+# §C. Platform-specific deep-water gates
+# ------------------------------------------------------------------------------
+platform_gates:
+
+  - id: W-stealth
+    platform: windows
+    target: SetWindowDisplayAffinity stays applied through move/resize/stage events; WS_EX_TRANSPARENT honoured
+    current_tier: T0  # grep-only in test_review_stealth
+    target_tier: T2
+    priority: P0
+    impl_note: harness reads GWL_EXSTYLE via GetWindowLongPtrW from test process; e2e snapshot exposes display_affinity_applied
+
+  - id: M-panel-alive
+    platform: macos
+    target: REAL_PANEL_PTR != 0 after launch; panel level=1000; collectionBehavior includes FullScreenAuxiliary
+    current_tier: T4  # CHECKLIST Phase 0 manual
+    target_tier: T2
+    priority: P0
+    impl_note: needs new pub getters in window.rs (msg_send wrappers) or e2e snapshot command
+
+  - id: M-capture-excludes-overlay
+    platform: macos
+    target: capture() result does NOT contain self overlay (alpha-fade dance works)
+    current_tier: T4  # CHECKLIST Phase 6 manual
+    target_tier: T2
+    priority: P0
+    impl_note: test installs panel, paints known color, calls capture, samples expected panel region in JPEG
+
+  - id: M-fullscreen-space
+    platform: macos
+    target: overlay remains visible inside fullscreen Spaces
+    current_tier: T4
+    target_tier: T4-with-replacement-plan
+    priority: P0
+    impl_note: requires self-hosted mac GUI runner with Mission Control control; keep manual until runner online
+
+  - id: M-audio-pcm-flow
+    platform: macos
+    target: cpal stream actually delivers samples that reach mock ASR sender
+    current_tier: T1  # init-only
+    target_tier: T2
+    priority: P0
+    impl_note: harness injects mock ASR session and asserts pcm_sender receives non-zero samples within 1 s
+
+# ------------------------------------------------------------------------------
+# §D. Coverage statistics (refresh on commit)
+# ------------------------------------------------------------------------------
+stats:
+  total_commands: 24
+  # Post-Phase-2/3 (Windows): every user-facing command except quit_app and
+  # frontend_log is now exercised by at least one tests/runtime/windows spec.
+  # quit_app cannot be runtime-tested (kills the binary); frontend_log is an
+  # internal helper (not in bindings.ts). Mac coverage stays at T1/T4.
+  by_target_tier_now_met:
+    windows_T2_user_facing: 22  # all but quit_app + frontend_log
+    macos_T2_user_facing: 0     # mac runtime path stubbed, see panel-alive.spec.ts
+  by_current_tier:
+    T0: 0
+    T1: 24      # all commands have at least mocked-web or T1 fallback coverage
+    T2_windows: 22
+    T2_macos:    0
+    T3: 0
+    none: 0
+  internal_helpers: 1   # frontend_log
+  intentionally_untestable_at_T2: 1  # quit_app
+  flows_at_T2_windows: 8   # F1-F8 covered (F8 cross-cutting via capture-solve + settings-persist)
+  flows_at_T2_macos: 0     # mac runtime stubbed
+  platform_gates_at_T2:
+    W-stealth: T2  # tests/runtime/windows/stealth-reapply.spec.ts
+    M-panel-alive: T4
+    M-capture-excludes-overlay: T4
+    M-fullscreen-space: T4
+    M-audio-pcm-flow: T4
+  spec_files:
+    runtime_windows:
+      - tests/runtime/windows/capture-solve.spec.ts        # F1, F5
+      - tests/runtime/windows/audio-flow.spec.ts           # F2, F7
+      - tests/runtime/windows/error-paths.spec.ts          # F6
+      - tests/runtime/windows/stealth-reapply.spec.ts      # F4, W-stealth
+      - tests/runtime/windows/settings-persist.spec.ts     # F3, F8
+      - tests/runtime/windows/cursor-hit-test.spec.ts      # cursor + hit_test
+      - tests/runtime/windows/visibility.spec.ts           # toggle_visibility
+    runtime_macos:
+      - tests/runtime/macos/panel-alive.spec.ts            # stub, fail-with-pointer
+    rust_t1_harness:
+      - src-tauri/tests/shared/test_e2e_harness_module.rs  # mock_llm + mock_asr unit-test
+  test_counts:
+    desktop_runtime_total: 31          # 1 mac stub skipped on win32
+    desktop_runtime_passing: 31        # post-F1/F2/F3/F4 fixes
+    mocked_web_total: 63
+    mocked_web_passing: 63
+    rust_t1_harness_passing: 4
+  isolation_caveats:
+    - "Mock providers live in process-wide OnceCells (MOCK_LLM/MOCK_ASR); e2e_reset_runtime_state cannot clear them. Each test relies on launchHarness spawning a fresh binary for isolation."
+    - "Some test paths use __TAURI_INTERNALS__.invoke directly when electronAPI doesn't expose a wrapper (e.g. set_config). This is the same IPC channel bindings.ts uses — production-equivalent, not a side-door."

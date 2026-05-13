@@ -1,0 +1,53 @@
+# Build artifacts
+/target/
+**/target/
+**/dist/
+**/*.lock.bak
+
+# Tauri auto-generated schemas (regenerated on build)
+src-tauri/gen/schemas/
+
+# SDD planning artifacts
+/specs/
+
+# Test runner harness (Codex CLI scenarios + dev's claude-cli setup)
+/codex/
+/.claude/
+
+# Machine-local config (LLM keys, ASR keys, Volcano Ark token used in dev e2e)
+/.anti_interview.local/
+/_local/*
+!/_local/config.toml.example
+config.local.toml
+*.local.toml
+.env
+.env.*
+
+# IDE
+/.vscode/
+/.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
+*~
+
+# JS tooling
+node_modules/
+src-ui/test-results/
+src-ui/playwright-report/
+src-ui/.playwright/
+
+# Markdown — *.md ignored by default per SPEC §8.11 (no AI notes, plans, etc).
+# Project-level docs are explicitly allow-listed below.
+*.md
+!README.md
+!README.zh-CN.md
+!docs/SETUP.md
+!docs/SETUP.zh-CN.md

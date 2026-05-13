@@ -1,0 +1,70 @@
+# AntiInterview dev config template.
+#
+# Copy to `_local/config.toml` and fill in your keys. In debug builds this
+# file takes precedence over the OS config path (%APPDATA%, ~/Library/...),
+# so a single edit follows the source tree.
+#
+# `_local/` is gitignored — your real config will never be committed.
+
+[app]
+language = "Auto"              # "Auto" | "zh-CN" | "en-US"
+programming_language = "Python"
+max_history_rounds = 5         # sliding-window size for voice history
+
+[overlay]
+opacity = 0.95
+position = "top-right"
+
+# ── LLM provider ───────────────────────────────────────────────────────────
+# Pick ONE provider block. The default below is `openai`; swap fields per the
+# matrix in README.md → Configuration → "LLM provider matrix".
+
+[llm]
+provider = "openai"
+api_key = ""                   # required
+model = "gpt-4o"
+# base_url = "https://api.openai.com/v1"   # optional override
+
+# ── Examples (uncomment + replace [llm] above to use) ──────────────────────
+#
+# Azure OpenAI Responses — required for gpt-5.x deployments:
+#   provider = "azure_responses"
+#   api_key = ""
+#   model = "<deployment-name>"
+#   base_url = "https://<resource>.openai.azure.com"
+#   api_version = "2025-04-01-preview"
+#
+# Azure OpenAI Chat-Completions (gpt-4o etc.):
+#   provider = "azure_openai"
+#   api_key = ""
+#   model = "<deployment-name>"
+#   base_url = "https://<resource>.openai.azure.com"
+#   api_version = "2024-08-01-preview"
+#
+# Anthropic:
+#   provider = "anthropic"
+#   api_key = ""
+#   model = "claude-sonnet-4-5"
+#
+# OpenRouter:
+#   provider = "openrouter"
+#   api_key = ""
+#   model = "anthropic/claude-sonnet-4-5"
+#
+# Any OpenAI-compatible custom endpoint:
+#   provider = "custom"
+#   api_key = ""
+#   model = "<name>"
+#   base_url = "https://..."
+#   extra_headers = []
+
+# ── ASR (voice solve) — optional ───────────────────────────────────────────
+# Leave keys empty to disable. With empty keys `Ctrl+A` returns `no_asr_key`
+# but screenshot solve still works.
+
+[asr]
+provider = "volcano_ark"
+access_key = ""                # https://console.volcengine.com → API access keys
+app_key = ""                   # Volcano SAUC bigmodel App ID
+resource_id = "volc.bigasr.sauc.duration"
+language = "zh-CN"

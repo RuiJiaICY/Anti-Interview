@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Microphone access for voice input. Required under sandboxing /
+         hardened runtime — without this entitlement, getUserMedia inside
+         WKWebView is denied even with NSMicrophoneUsageDescription set. -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <!-- JIT: required for WKWebView's JavaScript engine under hardened
+         runtime. Without these, a notarized release crashes on launch
+         (dev builds tolerate their absence, releases do not). -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+</dict>
+</plist>

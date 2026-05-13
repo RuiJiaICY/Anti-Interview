@@ -1,0 +1,107 @@
+/* Dark theme (default) */
+:root {
+  --bg-primary: rgba(24, 24, 28, 0.95);
+  --bg-secondary: rgba(36, 36, 42, 0.98);
+  --bg-elevated: rgba(48, 48, 56, 0.95);
+  --bg-topbar: rgba(32, 32, 36, 0.96);
+  --text-primary: #e4e4e8;
+  --text-secondary: #a0a0a8;
+  --text-muted: #666670;
+  --accent-blue: #4e9af5;
+  --accent-green: #4ec9b0;
+  --accent-orange: #e8a838;
+  --accent-purple: #a78bfa;
+  --accent-red: #e85050;
+  --border-subtle: rgba(60, 60, 68, 0.6);
+  --font-mono: 'Consolas', 'Fira Code', 'JetBrains Mono', monospace;
+  --font-ui: 'Segoe UI', 'Inter', system-ui, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --topbar-height: 44px;
+}
+
+/* Light theme — toggled via Ctrl+5 */
+/* Use :root.light to match specificity of :root above */
+:root.light {
+  --bg-primary: rgba(245, 245, 248, 0.96);
+  --bg-secondary: rgba(235, 235, 240, 0.98);
+  --bg-elevated: rgba(255, 255, 255, 0.97);
+  --bg-topbar: rgba(240, 240, 244, 0.97);
+  --text-primary: #1a1a1e;
+  --text-secondary: #555560;
+  --text-muted: #9999a5;
+  --accent-blue: #2b7de9;
+  --accent-green: #1a9e85;
+  --accent-orange: #d48a15;
+  --accent-purple: #7c5cbf;
+  --accent-red: #d43030;
+  --border-subtle: rgba(180, 180, 195, 0.5);
+}
+
+:root.light ::-webkit-scrollbar-track {
+  background: rgba(200, 200, 210, 0.3);
+}
+:root.light ::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 165, 0.5);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  background: transparent;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  -webkit-app-region: no-drag;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  font-size: 13px;
+}
+
+/* 2px gutter so the topbar floats inside the window with desktop visible at
+   the four rounded corners — InstantAnswer's "floating card" look. */
+.app-shell {
+  padding: 2px;
+}
+
+/* Allow text selection in content areas */
+.result-panel,
+.thinking-panel,
+.audio-transcript,
+.code-block-wrapper pre,
+.code-block-wrapper code {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(30, 30, 30, 0.3);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 100, 100, 0.5);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 120, 120, 0.7);
+}
+
+/* #24 fix: respect system reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

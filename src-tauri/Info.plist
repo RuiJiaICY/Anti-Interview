@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Hide from Dock and Cmd+Tab. Belt-and-suspenders with the runtime
+         setActivationPolicy(.Accessory) call in lib.rs::run() — LSUIElement
+         is honored at launch so the icon never even flashes briefly. -->
+    <key>LSUIElement</key>
+    <true/>
+    <!-- Microphone permission description (required for getUserMedia under
+         WKWebView). Without this key, macOS TCC silently denies the mic
+         request and the audio panel produces no PCM. -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Voice input requires microphone access</string>
+</dict>
+</plist>

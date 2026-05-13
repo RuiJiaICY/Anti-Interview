@@ -1,0 +1,15 @@
+# Faster linker on Windows: rust-lld ships with rustup, no install needed.
+# Typically halves link time vs MSVC's link.exe on cold builds.
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+
+# Linux contributors: install `mold` (apt install mold) and uncomment.
+# [target.x86_64-unknown-linux-gnu]
+# linker = "clang"
+# rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+
+# macOS contributors: install lld via Homebrew (brew install llvm) and uncomment.
+# [target.aarch64-apple-darwin]
+# rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+# [target.x86_64-apple-darwin]
+# rustflags = ["-C", "link-arg=-fuse-ld=lld"]

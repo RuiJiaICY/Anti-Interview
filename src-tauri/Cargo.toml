@@ -1,0 +1,254 @@
+[package]
+name = "anti-interview"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+default-run = "anti-interview"
+
+[lib]
+name = "anti_interview_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "anti-interview"
+path = "src/main.rs"
+
+[[bin]]
+name = "export-bindings"
+path = "src/bin/export_bindings.rs"
+
+[features]
+default = []
+shared = []
+windows-only = []
+mac-only = []
+# E2E-only test harness. Builds the `e2e::` module with mock LLM/ASR provider
+# injection and a `get_state_snapshot` / `get_window_snapshot` control plane.
+# Production binaries are built without this feature so the harness never
+# ships to end users. Runtime test runners enable it via:
+#   cargo tauri dev --features e2e-harness
+#   cargo build --features e2e-harness
+e2e-harness = ["dep:once_cell"]
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-shell = "2"
+tauri-plugin-os = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "net"] }
+async-trait = "0.1"
+futures-util = "0.3"
+async-stream = "0.3"
+bytes = "1"
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls"] }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+uuid = { version = "1", features = ["v4"] }
+dirs = "6"
+toml = "0.8"
+flate2 = "1"
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
+pulldown-cmark = { version = "0.12", default-features = false, features = ["html"] }
+ammonia = "4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+specta = { version = "=2.0.0-rc.24", features = ["derive"] }
+specta-typescript = "=0.0.11"
+tauri-specta = { version = "=2.0.0-rc.24", features = ["derive", "typescript"] }
+# Optional — only pulled in by the `e2e-harness` feature. Used by `e2e::`
+# module to hold OnceCell-backed mock provider injection slots.
+once_cell = { version = "1", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# objc2: runtime class lookup + msg_send! for AppKit/Foundation calls.
+objc2 = "0.6"
+# objc2-app-kit / objc2-foundation: type-safe bindings for NSPanel,
+# NSWindow, NSApplication, NSRect, NSPoint, NSSize, MainThreadMarker.
+# Required by the real-NSPanel reparent path in lib.rs::run().
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"
+# dispatch: serializes AppKit operations onto the main thread. Tauri's
+# async commands run on Tokio worker threads; AppKit calls off-main
+# crash on ARM64 Apple Silicon. Used by every command that mutates the
+# real NSPanel (set_stage, move_window, toggle_visibility).
+dispatch = "0.2"
+# core-graphics: CGDisplay::main().image() for screen capture in capture.rs.
+core-graphics = "0.24"
+
+[dependencies.cpal]
+version = "0.15"
+
+[dependencies.futures-executor]
+version = "0.3"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dev-dependencies]
+wiremock = "0.6"
+tempfile = "3"
+
+[[test]]
+name = "test_capabilities"
+path = "tests/shared/test_capabilities.rs"
+
+[[test]]
+name = "test_window_stealth"
+path = "tests/shared/test_window_stealth.rs"
+
+[[test]]
+name = "test_window_position"
+path = "tests/shared/test_window_position.rs"
+
+[[test]]
+name = "test_config_loading"
+path = "tests/shared/test_config_loading.rs"
+
+[[test]]
+name = "test_state_init"
+path = "tests/shared/test_state_init.rs"
+
+[[test]]
+name = "test_hit_test_logic"
+path = "tests/shared/test_hit_test_logic.rs"
+
+[[test]]
+name = "test_cursor_atomics"
+path = "tests/shared/test_cursor_atomics.rs"
+
+[[test]]
+name = "test_llm_trait"
+path = "tests/shared/test_llm_trait.rs"
+
+[[test]]
+name = "test_api_integration"
+path = "tests/shared/test_api_integration.rs"
+
+[[test]]
+name = "test_anthropic_integration"
+path = "tests/shared/test_anthropic_integration.rs"
+
+[[test]]
+name = "test_openrouter"
+path = "tests/shared/test_openrouter.rs"
+
+[[test]]
+name = "test_llm_client"
+path = "tests/shared/test_llm_client.rs"
+
+[[test]]
+name = "test_perf_ttfb"
+path = "tests/shared/test_perf_ttfb.rs"
+
+[[test]]
+name = "test_audio_format"
+path = "tests/shared/test_audio_format.rs"
+
+[[test]]
+name = "test_solve_flows"
+path = "tests/shared/test_solve_flows.rs"
+
+[[test]]
+name = "test_stage_events_contract"
+path = "tests/shared/test_stage_events_contract.rs"
+
+[[test]]
+name = "test_live_llm"
+path = "tests/shared/test_live_llm.rs"
+
+[[test]]
+name = "test_live_asr"
+path = "tests/shared/test_live_asr.rs"
+
+[[test]]
+name = "test_doubao_live"
+path = "tests/shared/test_doubao_live.rs"
+
+[[test]]
+name = "test_asr_concurrency"
+path = "tests/shared/test_asr_concurrency.rs"
+
+[[test]]
+name = "test_audio_solve_e2e"
+path = "tests/shared/test_audio_solve_e2e.rs"
+
+# T1 component test for the e2e-harness mock providers. Compiles only with
+# --features e2e-harness (the file itself is `#![cfg(...)]` gated, so building
+# the test target without the feature produces an empty test binary that
+# trivially passes — keeping the entry registered here avoids a "no such test"
+# error when the feature is enabled).
+[[test]]
+name = "test_e2e_harness_module"
+path = "tests/shared/test_e2e_harness_module.rs"
+required-features = ["e2e-harness"]
+
+[[test]]
+name = "test_review_stealth"
+path = "tests/windows_only/test_review_stealth.rs"
+
+[[test]]
+name = "test_capture"
+path = "tests/windows_only/test_capture.rs"
+
+# ── mac_only ────────────────────────────────────────────────────────────────
+# Run with: cargo test --features mac-only --tests
+# All four files are gated by `#![cfg(feature = "mac-only")]` so a default
+# `cargo test` invocation skips them. The Mac-runtime ones (capture, audio)
+# are additionally gated by `#[cfg(target_os = "macos")]` per test fn so the
+# files still compile on Windows for `cargo build --tests --features mac-only`
+# CI checks; they just have no-op bodies there.
+
+[[test]]
+name = "test_macos_capture"
+path = "tests/mac_only/test_macos_capture.rs"
+
+[[test]]
+name = "test_macos_audio"
+path = "tests/mac_only/test_macos_audio.rs"
+
+[[test]]
+name = "test_macos_plists"
+path = "tests/mac_only/test_macos_plists.rs"
+
+[[test]]
+name = "test_macos_bundle_config"
+path = "tests/mac_only/test_macos_bundle_config.rs"
+
+# E2E runtime suite for macOS — each spawns the real binary and asserts on
+# stderr markers + AppleScript-driven global hotkeys. Gated on both feature
+# AND `#![cfg(target_os = "macos")]` inside the file so building on Windows
+# yields an empty test binary (trivially passing).
+[[test]]
+name = "test_e2e_macos_panel_lifecycle"
+path = "tests/mac_only/test_e2e_macos_panel_lifecycle.rs"
+required-features = ["e2e-harness"]
+
+[[test]]
+name = "test_e2e_macos_capture_chain"
+path = "tests/mac_only/test_e2e_macos_capture_chain.rs"
+required-features = ["e2e-harness"]
+
+[[test]]
+name = "test_e2e_macos_audio_chain"
+path = "tests/mac_only/test_e2e_macos_audio_chain.rs"
+required-features = ["e2e-harness"]
+
+[[test]]
+name = "test_e2e_macos_clear_chain"
+path = "tests/mac_only/test_e2e_macos_clear_chain.rs"
+required-features = ["e2e-harness"]

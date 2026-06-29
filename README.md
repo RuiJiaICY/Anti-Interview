@@ -190,12 +190,31 @@ Windows uses `Ctrl`, macOS uses `Option` (Alt).
 | `Ctrl+T` / `Opt+T`       | Toggle deep-thinking hint               |
 | `Ctrl+5` / `Opt+5`       | Cycle theme (dark / light)              |
 | `Ctrl+D` / `Opt+D`       | Delete last final transcript segment    |
+| `Ctrl+Shift+P` / `Opt+Shift+P` | Save last screenshot to disk (debug) |
 | `Ctrl+[` `Ctrl+]`        | Opacity down / up                       |
 | `Ctrl+8` `Ctrl+9`        | Zoom out / in                           |
 | `Ctrl+Arrows`            | Move overlay (30 px steps)              |
 | `Alt+↑/↓` / `Cmd+↑/↓`    | Scroll the answer panel                 |
 
 Source of truth: [`src-ui/src/lib/shortcuts.ts`](src-ui/src/lib/shortcuts.ts).
+
+---
+
+## Debugging screenshot quality
+
+If the LLM keeps misreading the question on screen, the most likely cause is that the screenshot we send is blurry, cropped, or captured the wrong region (e.g. our own overlay).
+
+To inspect what the LLM actually sees:
+
+1. Press `Ctrl+H` (Windows) / `Opt+H` (macOS) to capture.
+2. Press `Ctrl+Shift+P` (Windows) / `Opt+Shift+P` (macOS) to dump the cached screenshot to disk.
+3. Open the file from:
+   - **Windows**: `%USERPROFILE%\Desktop\screenshot\screenshot_<unix_ts>.jpg`
+   - **macOS**: `~/Desktop/screenshot/screenshot_<unix_ts>.jpg`
+
+A toast in the overlay shows the exact path on save. If no toast appears, no screenshot is cached yet — capture first. `Ctrl+R` clears the cache, so save before clearing.
+
+Source: [`save_screenshot`](src-tauri/src/commands.rs) in `src-tauri/src/commands.rs`. Capture pipeline (resolution / JPEG quality knobs): [`src-tauri/src/capture.rs`](src-tauri/src/capture.rs).
 
 ---
 

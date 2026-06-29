@@ -96,10 +96,14 @@ impl Default for LlmSection {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Type)]
 pub struct AsrSection {
     pub provider: String,
-    /// Volcano Doubao `X-Api-Access-Key` header (was `access_token` pre-port).
+    /// New console: `X-Api-Key` header (APP ID from new Volcano console).
+    /// If set, uses single-header auth; `access_key`/`app_key` are ignored.
+    #[serde(default)]
+    pub api_key: String,
+    /// Old console: `X-Api-Access-Key` header (Access Token).
     #[serde(default, alias = "access_token")]
     pub access_key: String,
-    /// Volcano Doubao `X-Api-App-Key` header (was `app_id` pre-port).
+    /// Old console: `X-Api-App-Key` header (was `app_id` pre-port).
     #[serde(default, alias = "app_id")]
     pub app_key: String,
     /// Volcano Doubao `X-Api-Resource-Id` header. Empty → falls back to the
@@ -117,6 +121,7 @@ impl Default for AsrSection {
     fn default() -> Self {
         Self {
             provider: "volcano_ark".into(),
+            api_key: String::new(),
             access_key: String::new(),
             app_key: String::new(),
             resource_id: String::new(),
@@ -172,13 +177,17 @@ pub fn require_llm_key(cfg: &AppConfig) -> Result<(), &'static str> {
     }
 }
 
-/// Returns `Err` when the user has not yet configured both Volcano Doubao
-/// credentials. Both `access_key` and `app_key` are required by the protocol.
+/// Returns `Err` when the user has not yet configured Volcano Doubao
+/// credentials. Either `api_key` (new console) OR both `access_key` +
+/// `app_key` (old console) must be set.
 pub fn require_asr_token(cfg: &AppConfig) -> Result<(), &'static str> {
-    if cfg.asr.access_key.trim().is_empty() || cfg.asr.app_key.trim().is_empty() {
-        Err("no_asr_key")
-    } else {
+    let has_new = !cfg.asr.api_key.trim().is_empty();
+    let has_old =
+        !cfg.asr.access_key.trim().is_empty() && !cfg.asr.app_key.trim().is_empty();
+    if has_new || has_old {
         Ok(())
+    } else {
+        Err("no_asr_key")
     }
 }
 

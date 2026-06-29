@@ -59,6 +59,7 @@ export function createTauriAdapter(): ElectronAPI {
     setCodeLanguage: (language) => invoke("set_code_language", { language }),
     getConfig: () => invoke("get_config"),
     clear: () => invoke("clear"),
+    saveScreenshot: () => invoke("save_screenshot"),
     shutdown: () => invoke("quit_app"),
 
     audioToggle: () => invoke("audio_toggle"),

@@ -4,7 +4,7 @@
 #   .\bootstrap.ps1
 #
 # What it does:
-#   1. Checks Node / Rust / MSVC are present (does NOT install them — prints
+#   1. Checks Node / Rust / MSVC are present (does NOT install them - prints
 #      the winget command if missing, so you stay in control of admin prompts
 #      and disk usage).
 #   2. Runs `npm install` under src-ui/.
@@ -71,7 +71,7 @@ $cfgPath    = Join-Path $cfgDir   'config.toml'
 $cfgExample = Join-Path $cfgDir   'config.toml.example'
 if (-not (Test-Path $cfgDir)) { New-Item -ItemType Directory -Path $cfgDir | Out-Null }
 if (Test-Path $cfgPath) {
-    Write-Host "  _local/config.toml already exists — left untouched." -ForegroundColor Green
+    Write-Host "  _local/config.toml already exists - left untouched." -ForegroundColor Green
 } elseif (Test-Path $cfgExample) {
     Copy-Item $cfgExample $cfgPath
     Write-Host "  Copied _local/config.toml.example -> _local/config.toml" -ForegroundColor Green
@@ -81,7 +81,7 @@ if (Test-Path $cfgPath) {
 
 Write-Host "`n=== Done ===" -ForegroundColor Cyan
 Write-Host "Next:" -ForegroundColor Cyan
-Write-Host "  1. Edit _local/config.toml — fill in [llm] api_key (see README)."
+Write-Host "  1. Edit _local/config.toml - fill in [llm] api_key (see README)."
 Write-Host "  2. Launch from a Developer PowerShell for VS 2022 (so MSVC env is loaded):"
 Write-Host "       .\src-ui\node_modules\.bin\tauri.cmd dev"
 Write-Host "     Plain PowerShell will fail with 'could not open MSVCRT.lib' at link time."

@@ -183,12 +183,31 @@ Windows 用 `Ctrl`,macOS 用 `Option`(Alt)。
 | `Ctrl+T` / `Opt+T`       | 切换 deep-thinking 提示                 |
 | `Ctrl+5` / `Opt+5`       | 切换主题(深色 / 浅色)                 |
 | `Ctrl+D` / `Opt+D`       | 删除最近一段 final 转录                 |
+| `Ctrl+Shift+P` / `Opt+Shift+P` | 保存最近一次截图到磁盘(调试用)     |
 | `Ctrl+[` `Ctrl+]`        | 透明度 - / +                            |
 | `Ctrl+8` `Ctrl+9`        | 字号缩小 / 放大                         |
 | `Ctrl+方向键`            | 移动悬浮窗(每次 30px)                 |
 | `Alt+↑/↓` / `Cmd+↑/↓`    | 滚动答案面板                            |
 
 权威定义:[`src-ui/src/lib/shortcuts.ts`](src-ui/src/lib/shortcuts.ts)。
+
+---
+
+## 调试截图质量
+
+如果大模型解析出的题目跟屏幕上看到的对不上,最常见的原因是发给 LLM 的截图本身模糊、被裁剪、或者拍到了悬浮窗自己。
+
+查看 LLM 实际收到的截图:
+
+1. 按 `Ctrl+H`(Windows)/ `Opt+H`(macOS)截屏。
+2. 按 `Ctrl+Shift+P`(Windows)/ `Opt+Shift+P`(macOS)把缓存的截图落到磁盘。
+3. 到下面这个目录查看:
+   - **Windows**: `%USERPROFILE%\Desktop\screenshot\screenshot_<unix_ts>.jpg`
+   - **macOS**: `~/Desktop/screenshot/screenshot_<unix_ts>.jpg`
+
+保存成功后悬浮窗会弹出 toast 显示完整路径。若没弹出,说明没有缓存的截图——先截一张。注意 `Ctrl+R` 会清空缓存,要先保存再清。
+
+源码:[`save_screenshot`](src-tauri/src/commands.rs) 在 `src-tauri/src/commands.rs`。截图分辨率 / JPEG 质量的调节点在 [`src-tauri/src/capture.rs`](src-tauri/src/capture.rs)。
 
 ---
 

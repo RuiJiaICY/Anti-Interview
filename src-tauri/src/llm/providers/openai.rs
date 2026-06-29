@@ -121,13 +121,23 @@ impl OpenAiProvider {
 
         let messages_with_image = inline_image(&payload.messages, payload.image_b64.as_deref());
 
-        let body = serde_json::json!({
-            "model": self.model,
-            "messages": messages_with_image,
-            "max_tokens": payload.max_tokens,
-            "temperature": payload.temperature,
-            "stream": true,
-        });
+        let body = if uses_max_completion_tokens(&self.model) {
+            serde_json::json!({
+                "model": self.model,
+                "messages": messages_with_image,
+                "max_completion_tokens": payload.max_tokens,
+                "temperature": payload.temperature,
+                "stream": true,
+            })
+        } else {
+            serde_json::json!({
+                "model": self.model,
+                "messages": messages_with_image,
+                "max_tokens": payload.max_tokens,
+                "temperature": payload.temperature,
+                "stream": true,
+            })
+        };
         req = req.json(&body);
 
         Ok(req)
@@ -259,4 +269,10 @@ fn truncate(s: &str, max: usize) -> String {
     } else {
         format!("{}…", &s[..max])
     }
+}
+
+/// GPT-5.x and o-series models use `max_completion_tokens` instead of `max_tokens`.
+fn uses_max_completion_tokens(model: &str) -> bool {
+    let m = model.to_lowercase();
+    m.contains("gpt-5") || m.starts_with("o1") || m.starts_with("o3") || m.starts_with("o4")
 }

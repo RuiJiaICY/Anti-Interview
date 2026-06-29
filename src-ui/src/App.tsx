@@ -408,6 +408,11 @@ export default function App() {
         });
         return next;
       }),
+      onSaveScreenshot: () => {
+        window.electronAPI?.saveScreenshot()
+          .then((path: string) => showToast(`截图已保存: ${path}`, 'info'))
+          .catch((e: unknown) => showToast(`保存截图失败: ${(e as Error)?.message || e}`, 'error'));
+      },
     }).then(report => {
       if (report.failed.length > 0) {
         const detail = report.failed.map(f => f.shortcut).join(', ');

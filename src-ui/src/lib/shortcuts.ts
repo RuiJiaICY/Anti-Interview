@@ -25,6 +25,7 @@ interface ShortcutHandlers {
   onZoomOut: () => void;
   onZoomIn: () => void;
   onToggleDeepThinking: () => void;
+  onSaveScreenshot: () => void;
 }
 
 /** Result of a registration pass — used by the UI to surface diagnostics. */
@@ -90,6 +91,7 @@ export async function registerGlobalShortcuts(
     { combo: `${coreMod}+8`, fire: handlers.onZoomOut, label: 'zoom_out' },
     { combo: `${coreMod}+9`, fire: handlers.onZoomIn, label: 'zoom_in' },
     { combo: `${coreMod}+T`, fire: handlers.onToggleDeepThinking, label: 'deep_thinking' },
+    { combo: `${coreMod}+Shift+P`, fire: handlers.onSaveScreenshot, label: 'save_screenshot' },
     { combo: `${scrollMod}+Up`, fire: () => handlers.onScroll('up'), label: 'scroll_up' },
     { combo: `${scrollMod}+Down`, fire: () => handlers.onScroll('down'), label: 'scroll_down' },
     { combo: `${moveMod}+Up`, fire: () => handlers.onMoveWindow(0, -30), label: 'move_up' },

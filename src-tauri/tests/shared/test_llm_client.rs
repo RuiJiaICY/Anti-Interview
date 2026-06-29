@@ -73,7 +73,7 @@ fn build_provider_unknown_errors() {
 use anti_interview_lib::llm::client::PromptLanguage;
 
 #[test]
-fn screenshot_prompt_chinese_matches_instantanswer_verbatim() {
+fn screenshot_prompt_chinese_includes_file_backed_guidance() {
     let p = client::build_prompt_for_screenshot("AAAA", "", "Python", PromptLanguage::Chinese);
     // InstantAnswer ships the screenshot prompt as a USER message (no system).
     assert_eq!(p.messages.len(), 1);
@@ -82,6 +82,8 @@ fn screenshot_prompt_chinese_matches_instantanswer_verbatim() {
     assert!(user.contains("## 问题分析"));
     assert!(user.contains("## 解决方案"));
     assert!(user.contains("## 关键要点"));
+    assert!(user.contains("如果题目存在多种解法，请给出至少两种可行方案"));
+    assert!(user.contains("先给出暴力递归，再给出带缓存的记忆化搜索，最后才给出严格按状态位置展开的动态规划解法"));
     assert!(user.contains("用户擅长的主语言是Python"));
     assert!(user.contains("请用中文回复"));
     assert!(!user.contains("${language}"), "language placeholder must be substituted");
@@ -89,13 +91,15 @@ fn screenshot_prompt_chinese_matches_instantanswer_verbatim() {
 }
 
 #[test]
-fn screenshot_prompt_english_matches_instantanswer_verbatim() {
+fn screenshot_prompt_english_includes_file_backed_guidance() {
     let p = client::build_prompt_for_screenshot("AAAA", "", "Rust", PromptLanguage::English);
     let user = p.messages[0].content.as_str().unwrap_or("");
     assert!(user.contains("professional technical interview assistant"));
     assert!(user.contains("## Problem Analysis"));
     assert!(user.contains("## Solution"));
     assert!(user.contains("## Key Points"));
+    assert!(user.contains("If the problem admits multiple valid approaches, provide at least two viable solution approaches"));
+    assert!(user.contains("start with brute-force recursion, then memoized search with caching, and only then the strict position/state-based dynamic programming solution"));
     assert!(user.contains("the user's preferred language is Rust"));
     assert!(user.contains("Please respond in English"));
     assert!(!user.contains("${language}"));

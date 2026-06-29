@@ -60,23 +60,33 @@ enum LoopExit {
 #[derive(Clone)]
 pub struct VolcanoArkProvider {
     pub ws_url: String,
-    pub access_key: String,
-    pub app_key: String,
+    /// New console: single `X-Api-Key` header (APP ID).
+    pub api_key: Option<String>,
+    /// Old console: `X-Api-Access-Key` header.
+    pub access_key: Option<String>,
+    /// Old console: `X-Api-App-Key` header.
+    pub app_key: Option<String>,
     pub resource_id: String,
 }
 
 impl VolcanoArkProvider {
     pub fn from_config(cfg: &AsrSection) -> Result<Self, String> {
-        if cfg.access_key.is_empty() {
-            return Err("ASR access_key is empty — set [asr] access_key in config.toml".into());
+        let use_new = !cfg.api_key.is_empty();
+        let use_old = !cfg.access_key.is_empty() && !cfg.app_key.is_empty();
+
+        if !use_new && !use_old {
+            return Err(
+                "ASR credentials missing — set [asr] api_key (new console) \
+                 or both access_key + app_key (old console) in config.toml"
+                    .into(),
+            );
         }
-        if cfg.app_key.is_empty() {
-            return Err("ASR app_key is empty — set [asr] app_key in config.toml".into());
-        }
+
         Ok(Self {
             ws_url: pick(&cfg.ws_url, DEFAULT_WS_URL),
-            access_key: cfg.access_key.clone(),
-            app_key: cfg.app_key.clone(),
+            api_key: if use_new { Some(cfg.api_key.clone()) } else { None },
+            access_key: if use_old { Some(cfg.access_key.clone()) } else { None },
+            app_key: if use_old { Some(cfg.app_key.clone()) } else { None },
             resource_id: pick(&cfg.resource_id, DEFAULT_RESOURCE_ID),
         })
     }
@@ -225,10 +235,10 @@ impl AsrProvider for VolcanoArkProvider {
     }
 }
 
-/// Open one WS to Doubao, send the four X-Api-* auth headers, return the
-/// split halves + the freshly-minted Connect-Id (caller stashes it for
-/// FULL_CLIENT_REQUEST.user.uid). Per-connect; each reconnect mints a new
-/// UUID so the server treats it as a fresh session.
+/// Open one WS to Doubao. Auth mode:
+///   - New console: single `X-Api-Key` header (api_key = APP ID)
+///   - Old console: `X-Api-App-Key` + `X-Api-Access-Key` headers
+/// Both modes also send `X-Api-Resource-Id` and `X-Api-Connect-Id`.
 async fn open_ws(
     provider: &VolcanoArkProvider,
 ) -> Result<(DoubaoWriter, DoubaoReader, String), String> {
@@ -240,20 +250,32 @@ async fn open_ws(
         .into_client_request()
         .map_err(|e| format!("ws request: {}", e))?;
     let h = req.headers_mut();
-    h.insert(
-        "X-Api-App-Key",
-        provider
-            .app_key
-            .parse()
-            .map_err(|e| format!("X-Api-App-Key header: {}", e))?,
-    );
-    h.insert(
-        "X-Api-Access-Key",
-        provider
-            .access_key
-            .parse()
-            .map_err(|e| format!("X-Api-Access-Key header: {}", e))?,
-    );
+
+    // Auth headers: new console (single key) vs old console (dual key)
+    if let Some(api_key) = &provider.api_key {
+        h.insert(
+            "X-Api-Key",
+            api_key
+                .parse()
+                .map_err(|e| format!("X-Api-Key header: {}", e))?,
+        );
+        eprintln!("[doubao] using new console auth (X-Api-Key)");
+    } else if let (Some(app_key), Some(access_key)) = (&provider.app_key, &provider.access_key) {
+        h.insert(
+            "X-Api-App-Key",
+            app_key
+                .parse()
+                .map_err(|e| format!("X-Api-App-Key header: {}", e))?,
+        );
+        h.insert(
+            "X-Api-Access-Key",
+            access_key
+                .parse()
+                .map_err(|e| format!("X-Api-Access-Key header: {}", e))?,
+        );
+        eprintln!("[doubao] using old console auth (X-Api-App-Key + X-Api-Access-Key)");
+    }
+
     h.insert(
         "X-Api-Resource-Id",
         provider

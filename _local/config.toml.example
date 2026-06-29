@@ -61,10 +61,29 @@ model = "gpt-4o"
 # ── ASR (voice solve) — optional ───────────────────────────────────────────
 # Leave keys empty to disable. With empty keys `Ctrl+A` returns `no_asr_key`
 # but screenshot solve still works.
+#
+# Volcano Doubao supports TWO console versions with different auth:
+#
+#   NEW console (recommended):
+#     Only `api_key` needed — the APP ID shown in console (e.g. "4677812133").
+#     https://console.volcengine.com → 语音技术 → 流式语音识别大模型 → APP ID
+#
+#   OLD console (legacy):
+#     Both `app_key` (APP ID) and `access_key` (Access Token) needed.
+#     Note: Secret Key is NOT used in request headers.
+#
+# Priority: api_key > (access_key + app_key). If api_key is set, the old
+# fields are ignored.
 
 [asr]
 provider = "volcano_ark"
-access_key = ""                # https://console.volcengine.com → API access keys
-app_key = ""                   # Volcano SAUC bigmodel App ID
+
+# New console auth (single key) — fill this if using new Volcano console:
+api_key = ""                   # APP ID from console (e.g. "4677812133")
+
+# Old console auth (dual key) — fill both if using old Volcano console:
+# app_key = ""                 # APP ID (X-Api-App-Key header)
+# access_key = ""              # Access Token (X-Api-Access-Key header)
+
 resource_id = "volc.bigasr.sauc.duration"
 language = "zh-CN"

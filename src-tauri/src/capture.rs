@@ -20,14 +20,14 @@ pub fn capture_screen() -> Result<Vec<u8>, String> {
         BI_RGB, DIB_RGB_COLORS, HALFTONE, SRCCOPY,
     };
     use windows::Win32::UI::HiDpi::{
-        SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT_UNAWARE,
+        SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
         GetDesktopWindow, GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN,
     };
 
     unsafe {
-        let prev_ctx = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
+        let prev_ctx = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         let src_w = GetSystemMetrics(SM_CXSCREEN);
         let src_h = GetSystemMetrics(SM_CYSCREEN);
@@ -37,7 +37,7 @@ pub fn capture_screen() -> Result<Vec<u8>, String> {
             return Err("Failed to get screen dimensions".into());
         }
 
-        let max_w = 800;
+        let max_w = 1920;
         let (dst_w, dst_h) = if src_w > max_w {
             let ratio = max_w as f64 / src_w as f64;
             (max_w, (src_h as f64 * ratio) as i32)
@@ -118,7 +118,7 @@ pub fn capture_screen() -> Result<Vec<u8>, String> {
             .ok_or("Failed to create image")?;
 
         let mut buf = Cursor::new(Vec::new());
-        let encoder = JpegEncoder::new_with_quality(&mut buf, 60);
+        let encoder = JpegEncoder::new_with_quality(&mut buf, 85);
         image::DynamicImage::ImageRgba8(img)
             .write_with_encoder(encoder)
             .map_err(|e| format!("JPEG encode error: {}", e))?;

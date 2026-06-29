@@ -5,7 +5,7 @@
 #   ./bootstrap.sh
 #
 # What it does:
-#   1. Checks Node / Rust / Xcode CLT are present (does NOT install them —
+#   1. Checks Node / Rust / Xcode CLT are present (does NOT install them -
 #      prints the right command if missing).
 #   2. Runs `npm install` under src-ui/.
 #   3. Seeds _local/config.toml from _local/config.toml.example if missing.
@@ -71,7 +71,7 @@ cfg_path="$cfg_dir/config.toml"
 cfg_example="$cfg_dir/config.toml.example"
 mkdir -p "$cfg_dir"
 if [ -f "$cfg_path" ]; then
-  green "  _local/config.toml already exists — left untouched."
+  green "  _local/config.toml already exists - left untouched."
 elif [ -f "$cfg_example" ]; then
   cp "$cfg_example" "$cfg_path"
   green "  Copied _local/config.toml.example -> _local/config.toml"
@@ -82,6 +82,6 @@ fi
 cyan ""
 cyan "=== Done ==="
 cyan "Next:"
-echo "  1. Edit _local/config.toml — fill in [llm] api_key (see README)."
+echo "  1. Edit _local/config.toml - fill in [llm] api_key (see README)."
 echo "  2. Run the app:"
 echo "       ./src-ui/node_modules/.bin/tauri dev"

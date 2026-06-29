@@ -617,6 +617,35 @@ pub async fn audio_toggle(
     Ok(AudioToggleResult { active: true })
 }
 
+#[tauri::command]
+#[specta::specta]
+pub async fn save_screenshot(
+    state: tauri::State<'_, AppState>,
+) -> Result<String, String> {
+    let bytes = {
+        let s = state.lock().map_err(|e| e.to_string())?;
+        s.last_screenshot
+            .clone()
+            .ok_or_else(|| "No screenshot available".to_string())?
+    };
+    let desktop = dirs::desktop_dir()
+        .ok_or_else(|| "Cannot resolve desktop directory".to_string())?;
+    let screenshot_dir = desktop.join("screenshot");
+    std::fs::create_dir_all(&screenshot_dir)
+        .map_err(|e| format!("Failed to create screenshot dir: {e}"))?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    let filename = format!("screenshot_{now}.jpg");
+    let path = screenshot_dir.join(&filename);
+    std::fs::write(&path, &bytes)
+        .map_err(|e| format!("Failed to write screenshot: {e}"))?;
+    let saved = path.to_string_lossy().to_string();
+    eprintln!("[cmd:save_screenshot] saved to {saved}");
+    Ok(saved)
+}
+
 /// Mirror a frontend `console.log`/`console.error` line into the Rust
 /// terminal so a single `cargo tauri dev` window shows both layers.
 /// Used for ASR diagnostics; safe to leave wired up in production builds

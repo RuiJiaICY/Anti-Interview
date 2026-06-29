@@ -68,6 +68,7 @@ export const commands = {
 	toggleVisibility: () => __TAURI_INVOKE<void>("toggle_visibility"),
 	moveWindow: (dx: number, dy: number) => __TAURI_INVOKE<void>("move_window", { dx, dy }),
 	quitApp: () => __TAURI_INVOKE<void>("quit_app"),
+	saveScreenshot: () => typedError<string, string>(__TAURI_INVOKE("save_screenshot")),
 	startCursorStream: (channel: Channel<CursorEvent>) => __TAURI_INVOKE<void>("start_cursor_stream", { channel }),
 	stopCursorStream: () => __TAURI_INVOKE<void>("stop_cursor_stream"),
 	setIgnoreCursor: (ignore: boolean) => __TAURI_INVOKE<void>("set_ignore_cursor", { ignore }),
@@ -93,9 +94,14 @@ export type AppStage = "idle" | "captured" | "thinking" | "result" | "complete" 
 
 export type AsrSection = {
 	provider: string,
-	// Volcano Doubao `X-Api-Access-Key` header (was `access_token` pre-port).
+	/**
+	 *  New console: `X-Api-Key` header (APP ID from new Volcano console).
+	 *  If set, uses single-header auth; `access_key`/`app_key` are ignored.
+	 */
+	api_key?: string,
+	// Old console: `X-Api-Access-Key` header (Access Token).
 	access_key?: string,
-	// Volcano Doubao `X-Api-App-Key` header (was `app_id` pre-port).
+	// Old console: `X-Api-App-Key` header (was `app_id` pre-port).
 	app_key?: string,
 	/**
 	 *  Volcano Doubao `X-Api-Resource-Id` header. Empty → falls back to the

@@ -45,6 +45,7 @@ export interface ElectronAPI {
   setCodeLanguage: (language: string) => Promise<void>;
   getConfig: () => Promise<Record<string, unknown>>;
   clear: () => Promise<void>;
+  saveScreenshot: () => Promise<string>;
   shutdown: () => Promise<void>;
 
   // Audio commands

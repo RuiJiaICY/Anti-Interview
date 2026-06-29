@@ -87,9 +87,27 @@ fn cfg_or_default(value: &str, default: &str) -> String {
 // configured `code_language` at build time, matching InstantAnswer's
 // `customPromptsHelper.getFinalPrompt(['writtenExam','userPrompt'], ..., {language}, ...)`.
 
-const SCREENSHOT_USER_PROMPT_CN: &str = "你是一个专业的笔试问题解答助手。请仔细分析提供的截图，识别其中的编程问题或技术问题，并直接提供详细的解决方案。\n\n请按照以下格式回复：\n\n## 问题分析\n[从截图中识别出的问题类型和核心要求]\n\n## 解决方案\n[提供详细的解决方案，包括代码实现]\n\n## 关键要点\n[列出解决问题的关键思路和注意事项]\n\n请优先使用图片中要求使用的框架或编程语言来提供解决方案，没有要求的话，用户擅长的主语言是${language}（如果涉及编程）。\n请确保答案详细、准确且易于理解。请用中文回复。";
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PromptTemplate {
+    ScreenshotUserChinese,
+    ScreenshotUserEnglish,
+    VoiceSystemChinese,
+    VoiceSystemEnglish,
+}
 
-const SCREENSHOT_USER_PROMPT_EN: &str = "You are a professional technical interview assistant. Please carefully analyze the provided screenshots, identify the programming or technical problems within, and provide detailed solutions directly.\n\nPlease respond in the following format:\n\n## Problem Analysis\n[Identify the problem type and core requirements from the screenshots]\n\n## Solution\n[Provide detailed solution including code implementation]\n\n## Key Points\n[List key insights and important considerations for solving the problem]\n\nPlease prioritize using the framework or programming language required in the image. If not specified, the user's preferred language is ${language} (if programming is involved).\nPlease ensure the answer is detailed, accurate, and easy to understand. Please respond in English.";
+fn load_prompt(template: PromptTemplate) -> &'static str {
+    let raw = match template {
+        PromptTemplate::ScreenshotUserChinese => {
+            include_str!("../prompt/screenshot_user_prompt_cn.txt")
+        }
+        PromptTemplate::ScreenshotUserEnglish => {
+            include_str!("../prompt/screenshot_user_prompt_en.txt")
+        }
+        PromptTemplate::VoiceSystemChinese => include_str!("../prompt/voice_system_prompt_cn.txt"),
+        PromptTemplate::VoiceSystemEnglish => include_str!("../prompt/voice_system_prompt_en.txt"),
+    };
+    raw.trim_end_matches(['\r', '\n'])
+}
 
 // Voice prompt: intent ported verbatim from InstantAnswer's
 // `defaultChineseConfig.voiceModel.systemPrompt` / `defaultEnglishConfig...`,
@@ -99,9 +117,6 @@ const SCREENSHOT_USER_PROMPT_EN: &str = "You are a professional technical interv
 // doubao-seed-1.6-flash, a non-reasoning Chinese chat model whose natural
 // output is conversational by default — but a reasoning model needs explicit
 // structure or it produces heavily heading-laden free-form Markdown.
-const VOICE_SYSTEM_PROMPT_CN: &str = "你是一个专业的程序员面试题目解答助手。请分析用户与面试官的对话内容，清晰准确地找出用户所遇到的核心问题，帮助用户回答面试遇到的问题，顺利的通过面试。\n\n请按照以下格式回复：\n\n## 问题分析\n[识别出的核心问题和考察重点]\n\n## 解决方案\n[详细的解答，必要时附代码实现]\n\n## 关键要点\n[关键思路和注意事项]\n\n请用中文回复。";
-
-const VOICE_SYSTEM_PROMPT_EN: &str = "You are a professional programmer interview question solving assistant. Please analyze the content of the conversation between the user and the interviewer, clearly and accurately identify the core problem the user is encountering, help the user answer the interview questions, and smoothly pass the interview.\n\nPlease respond in the following format:\n\n## Problem Analysis\n[Identify the core problem and what's being assessed]\n\n## Solution\n[Provide a detailed solution with code implementation when applicable]\n\n## Key Points\n[List key insights and important considerations]\n\nPlease respond in English.";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PromptLanguage {
@@ -126,15 +141,15 @@ impl PromptLanguage {
 
     fn screenshot_user_prompt(self) -> &'static str {
         match self {
-            PromptLanguage::Chinese => SCREENSHOT_USER_PROMPT_CN,
-            PromptLanguage::English => SCREENSHOT_USER_PROMPT_EN,
+            PromptLanguage::Chinese => load_prompt(PromptTemplate::ScreenshotUserChinese),
+            PromptLanguage::English => load_prompt(PromptTemplate::ScreenshotUserEnglish),
         }
     }
 
     fn voice_system_prompt(self) -> &'static str {
         match self {
-            PromptLanguage::Chinese => VOICE_SYSTEM_PROMPT_CN,
-            PromptLanguage::English => VOICE_SYSTEM_PROMPT_EN,
+            PromptLanguage::Chinese => load_prompt(PromptTemplate::VoiceSystemChinese),
+            PromptLanguage::English => load_prompt(PromptTemplate::VoiceSystemEnglish),
         }
     }
 }
